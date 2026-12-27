@@ -1,9 +1,11 @@
 // Krikbuzz Live. Node 24+. Storage: SQLite. One process.
-const http = require('node:http'), fs = require('node:fs'), crypto = require('node:crypto');
+const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
 const { WebSocketServer } = require('ws');
 
 const E = process.env, PORT = E.PORT || 3000, SECRET = E.SECRET || crypto.randomBytes(32).toString('hex');
+const BUILD_DIR = path.join(__dirname, 'dist');
+const CONTENT_TYPES = { '.css': 'text/css; charset=utf-8', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
 const db = new DatabaseSync(E.DB || 'krikbuzz.db');
 db.exec(`PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, email TEXT UNIQUE, name TEXT, hash TEXT, role TEXT);
@@ -212,7 +214,14 @@ const server = http.createServer(async (req, res) => {
   const send = (code, data, type = 'application/json') => res.writeHead(code, { 'content-type': type }).end(data);
   try {
     const url = new URL(req.url, 'http://x');
-    if (url.pathname === '/') return send(200, fs.readFileSync(__dirname + '/public/index.html'), 'text/html; charset=utf-8');
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      const requested = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
+      const file = path.resolve(BUILD_DIR, `.${requested}`);
+      if (file.startsWith(BUILD_DIR + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()) {
+        const type = CONTENT_TYPES[path.extname(file)] || 'application/octet-stream';
+        return send(200, req.method === 'HEAD' ? '' : fs.readFileSync(file), type);
+      }
+    }
     send(200, JSON.stringify(await route(req, url)));
   } catch (e) {
     if (!e.status) console.error(e);

@@ -1,5 +1,10 @@
 # Krikbuzz Live
-Run: `npm install && npm start`, then open http://localhost:3000 (Node 24+).
+Krikbuzz Live is a React-powered cricket match centre with live ball-by-ball updates, predictions, fan chat and scorebook Q&A.
+
+## Run locally
+Install Node 24+, then run `pnpm install` and `pnpm dev`. Open http://localhost:5173. The dev command starts the API/WebSocket server and the Vite React frontend together.
+
+For production, run `pnpm build`, then `pnpm run server` and open http://localhost:3000. `pnpm start` builds the frontend and starts the server in one command.
 
 Env: `PORT`, `SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `DB` (SQLite path), `LLM_API_KEY`, `LLM_MODEL`, `LLM_URL` (OpenAI-compatible; default Groq at `https://api.groq.com/openai/v1/chat/completions`). Set the API key and model in `.env` to enable AI commentary, question classification and chat moderation. Without a key, the match remains live with template commentary, word-list moderation and deterministic score answers.
 The demo simulator delivers one ball every 12 seconds.
@@ -24,7 +29,7 @@ Redis scaling, innings summary, push, PWA, voice.
 
 ## Run in VS Code
 1. Install Node 24+, then File > Open Folder > `krikbuzz`.
-2. Terminal > New Terminal, run `npm install`.
+2. Terminal > New Terminal, run `pnpm install`.
 3. Edit `.env` (copy `.env.example` if it is missing). LLM fields are optional.
-4. Press F5 and open http://localhost:3000.
-5. Tests: with the server running, run `npm test` in a second terminal.
+4. Run `pnpm dev` and open http://localhost:5173.
+5. Tests: with the server running, run `pnpm test` in a second terminal.

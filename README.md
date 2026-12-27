@@ -1,14 +1,30 @@
 # Krikbuzz Live
-Krikbuzz Live is a React-powered cricket match centre with live ball-by-ball updates, predictions, fan chat and scorebook Q&A.
+Krikbuzz Live is a cricket match centre with a React frontend and a Node.js backend. Follow ball-by-ball updates, make over predictions, chat with other fans and ask questions about the scorebook.
 
-## Run locally
-Install Node 24+, then run `pnpm install` and `pnpm dev`. Open http://localhost:5173. The dev command starts the API/WebSocket server and the Vite React frontend together.
+## Requirements
+- Node.js 24 or newer
+- pnpm
 
-For production, run `pnpm build`, then `pnpm run server` and open http://localhost:3000. `pnpm start` builds the frontend and starts the server in one command.
+## Develop locally
+1. Install dependencies with `pnpm install`.
+2. Copy `.env.example` to `.env` and set any desired configuration.
+3. Run `pnpm dev`.
+4. Open http://localhost:5173.
 
-Env: `PORT`, `SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `DB` (SQLite path), `LLM_API_KEY`, `LLM_MODEL`, `LLM_URL` (OpenAI-compatible; default Groq at `https://api.groq.com/openai/v1/chat/completions`). Set the API key and model in `.env` to enable AI commentary, question classification and chat moderation. Without a key, the match remains live with template commentary, word-list moderation and deterministic score answers.
-The demo simulator delivers one ball every 12 seconds.
-Deploy to a host with WebSockets and a persistent disk (point `DB` at it).
+`pnpm dev` starts both the Node API/WebSocket server on port 3000 and the Vite React dev server on port 5173. Vite proxies API and WebSocket requests to the backend.
+
+## Build and run
+Run `pnpm start` to build the frontend and serve it with the Node server at http://localhost:3000. To run the steps separately, use `pnpm build` followed by `pnpm run server`.
+
+## Configuration
+Supported environment variables: `PORT`, `SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `DB` (SQLite file path), `LLM_API_KEY`, `LLM_MODEL`, and `LLM_URL` (OpenAI-compatible API; defaults to Groq at `https://api.groq.com/openai/v1/chat/completions`).
+
+Set both `LLM_API_KEY` and `LLM_MODEL` to enable AI commentary, question classification and chat moderation. Without them, the match uses template commentary, word-list moderation and deterministic score answers. The demo simulator delivers one ball every 12 seconds.
+
+Deploy to a host that supports a long-running Node.js process, WebSockets and persistent storage for SQLite. Vercel's standard serverless deployment is not compatible with this server architecture.
+
+## Tests
+Start the app with `pnpm dev` or `pnpm start`, then run `pnpm test` in another terminal. The contract tests use `http://localhost:3000` by default; set `BASE` to override it.
 
 ## API endpoints
 - `GET /api/health`, `GET /api/matches`, `GET /api/matches/demo/balls?since=<seq>`, and `GET /api/matches/demo/leaderboard`
@@ -28,8 +44,8 @@ Overs are numbered from 1. "3 for the next one" means an adjacent bucket. Predic
 Redis scaling, innings summary, push, PWA, voice.
 
 ## Run in VS Code
-1. Install Node 24+, then File > Open Folder > `krikbuzz`.
-2. Terminal > New Terminal, run `pnpm install`.
-3. Edit `.env` (copy `.env.example` if it is missing). LLM fields are optional.
+1. Open the project folder in VS Code.
+2. Run `pnpm install` in the integrated terminal.
+3. Copy `.env.example` to `.env` and edit configuration if needed. LLM settings are optional.
 4. Run `pnpm dev` and open http://localhost:5173.
-5. Tests: with the server running, run `pnpm test` in a second terminal.
+5. To debug the production server with F5, the launch task builds the frontend before starting Node.
